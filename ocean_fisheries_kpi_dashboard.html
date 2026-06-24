@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>해양수산 KPI 대시보드</title>
+  <style>
+:root {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --ink: #16202a;
+  --muted: #6b7788;
+  --line: #dce4ee;
+  --blue: #2674e8;
+  --teal: #13a59a;
+  --green: #2f9e65;
+  --amber: #e9a526;
+  --red: #db554f;
+  --shadow: 0 18px 50px rgba(27, 41, 58, 0.10);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(38, 116, 232, 0.10), transparent 28%),
+    radial-gradient(circle at 92% 4%, rgba(19, 165, 154, 0.12), transparent 30%),
+    var(--bg);
+  font-family: "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+}
+
+.dashboard {
+  width: min(1440px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 28px 0 36px;
+}
+
+.topbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  letter-spacing: 0;
+}
+
+h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  line-height: 1.12;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+.period {
+  min-width: 245px;
+  padding: 14px 16px;
+  border: 1px solid rgba(38, 116, 232, 0.18);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.72);
+  text-align: right;
+  box-shadow: 0 8px 26px rgba(27, 41, 58, 0.06);
+}
+
+.period span,
+.period strong {
+  display: block;
+}
+
+.period span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.period strong {
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kpi-card,
+.panel {
+  border: 1px solid rgba(99, 117, 138, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: var(--shadow);
+}
+
+.kpi-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 164px;
+  padding: 20px;
+  animation: riseIn 620ms ease both;
+}
+
+.kpi-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.kpi-card:nth-child(3) {
+  animation-delay: 160ms;
+}
+
+.kpi-card:nth-child(4) {
+  animation-delay: 240ms;
+}
+
+.kpi-card::after {
+  position: absolute;
+  inset: auto 18px 0 auto;
+  width: 92px;
+  height: 92px;
+  border: 18px solid rgba(38, 116, 232, 0.08);
+  border-radius: 50%;
+  content: "";
+  transform: translateY(38px);
+}
+
+.kpi-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 18px;
+  place-items: center;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 900;
+}
+
+.kpi-icon.catch {
+  background: var(--teal);
+}
+
+.kpi-icon.export {
+  background: var(--blue);
+}
+
+.kpi-icon.score {
+  background: var(--amber);
+}
+
+.kpi-icon.incident {
+  background: var(--red);
+}
+
+.kpi-card p {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.kpi-card strong {
+  display: block;
+  min-height: 42px;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.1;
+}
+
+.kpi-card span {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.85fr);
+  gap: 16px;
+}
+
+.panel {
+  padding: 20px;
+}
+
+.panel.wide {
+  grid-row: span 2;
+}
+
+.panel-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.legend {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend i {
+  display: inline-block;
+  width: 22px;
+  height: 4px;
+  border-radius: 999px;
+}
+
+.line-2024 {
+  background: var(--blue);
+}
+
+.line-2025 {
+  background: var(--teal);
+}
+
+.chart-shell {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #fbfdff, #f7fafc);
+}
+
+#monthlyChart {
+  display: block;
+  width: 100%;
+  height: min(46vh, 430px);
+  min-height: 320px;
+}
+
+.axis-label {
+  fill: #7a8796;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.grid-line {
+  stroke: #dfe7f0;
+  stroke-width: 1;
+}
+
+.series-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 4;
+  stroke-dasharray: 900;
+  stroke-dashoffset: 900;
+  animation: drawLine 1.3s ease forwards;
+}
+
+.series-line.delayed {
+  animation-delay: 180ms;
+}
+
+.dot {
+  opacity: 0;
+  animation: dotIn 360ms ease forwards;
+}
+
+.bar-list,
+.risk-list {
+  display: grid;
+  gap: 13px;
+}
+
+.bar-row,
+.risk-row {
+  display: grid;
+  gap: 8px;
+}
+
+.row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.row-top span:last-child {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #edf2f7;
+}
+
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--blue), var(--teal));
+  animation: growBar 900ms ease forwards;
+}
+
+.risk-row .fill.low {
+  background: var(--green);
+}
+
+.risk-row .fill.medium {
+  background: var(--amber);
+}
+
+.risk-row .fill.high {
+  background: var(--red);
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes growBar {
+  to {
+    width: var(--target-width);
+  }
+}
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes dotIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1040px) {
+  .kpi-grid,
+  .content-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel.wide {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .dashboard {
+    width: min(100% - 24px, 1440px);
+    padding-top: 18px;
+  }
+
+  .topbar,
+  .panel-head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .period {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .kpi-grid,
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-card {
+    min-height: 148px;
+  }
+
+  #monthlyChart {
+    min-height: 300px;
+  }
+}
+
+</style>
+</head>
+<body>
+  <main class="dashboard">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Ocean Fisheries Analytics</p>
+        <h1>해양수산 KPI 대시보드</h1>
+      </div>
+      <div class="period">
+        <span>분석 기간</span>
+        <strong>2024.01.03 - 2025.12.28</strong>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="주요 KPI">
+      <article class="kpi-card">
+        <div class="kpi-icon catch">⌁</div>
+        <p>총 어획량</p>
+        <strong data-count="912.36" data-suffix="톤">0</strong>
+        <span>300개 관측치 기준</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon export">$</div>
+        <p>총 수출액</p>
+        <strong data-count="1319524" data-format="currency">0</strong>
+        <span>월별 추이 포함</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon score">★</div>
+        <p>평균 만족도</p>
+        <strong data-count="75.55" data-suffix="점">0</strong>
+        <span>100점 만점 환산</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-icon incident">!</div>
+        <p>총 안전사고 건수</p>
+        <strong data-count="141" data-suffix="건">0</strong>
+        <span>위험도별 비교 제공</span>
+      </article>
+    </section>
+
+    <section class="content-grid">
+      <article class="panel wide">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Trend</p>
+            <h2>월별 수출액 추이</h2>
+          </div>
+          <div class="legend">
+            <span><i class="line-2024"></i>2024</span>
+            <span><i class="line-2025"></i>2025</span>
+          </div>
+        </div>
+        <div class="chart-shell">
+          <svg id="monthlyChart" viewBox="0 0 860 320" role="img" aria-label="월별 수출액 추이 라인 차트"></svg>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Top Ports</p>
+            <h2>항만별 위판금액 TOP 5</h2>
+          </div>
+        </div>
+        <div id="portBars" class="bar-list" aria-label="항만별 위판금액 상위 5개"></div>
+      </article>
+
+      <article class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Weather Risk</p>
+            <h2>기상위험도별 사고 건수</h2>
+          </div>
+        </div>
+        <div id="riskBars" class="risk-list" aria-label="기상위험도별 사고 건수"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+const dashboardData = {
+  kpis: {
+    totalCatchTons: 912.36,
+    totalExportValueUsd: 1319524,
+    avgPublicSatisfactionScore: 75.55,
+    totalSafetyIncidentCount: 141,
+  },
+  topPorts: [
+    { name: "앵커리지", value: 501792, records: 44 },
+    { name: "홋카이도", value: 390339, records: 33 },
+    { name: "시애틀", value: 382311, records: 30 },
+    { name: "보스턴", value: 380366, records: 36 },
+    { name: "샌디에이고", value: 322047, records: 27 },
+  ],
+  monthly: [
+    { month: 1, 2024: 50952, 2025: 34910 },
+    { month: 2, 2024: 43649, 2025: 47598 },
+    { month: 3, 2024: 66201, 2025: 58793 },
+    { month: 4, 2024: 49830, 2025: 60736 },
+    { month: 5, 2024: 53460, 2025: 68591 },
+    { month: 6, 2024: 50691, 2025: 75992 },
+    { month: 7, 2024: 65898, 2025: 54657 },
+    { month: 8, 2024: 73675, 2025: 57325 },
+    { month: 9, 2024: 59014, 2025: 53006 },
+    { month: 10, 2024: 50639, 2025: 60214 },
+    { month: 11, 2024: 56582, 2025: 43860 },
+    { month: 12, 2024: 43474, 2025: 39777 },
+  ],
+  risk: [
+    { level: "Low", label: "낮음", incidents: 38, average: 0.4, records: 95 },
+    { level: "Medium", label: "보통", incidents: 79, average: 0.462, records: 171 },
+    { level: "High", label: "높음", incidents: 24, average: 0.706, records: 34 },
+  ],
+};
+
+const formatNumber = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 2 });
+const formatCurrency = new Intl.NumberFormat("ko-KR", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+function animateKpis() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || "";
+    const isCurrency = el.dataset.format === "currency";
+    const startTime = performance.now();
+    const duration = 1100;
+
+    function tick(now) {
+      const progress = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = target * eased;
+      el.textContent = isCurrency
+        ? formatCurrency.format(current)
+        : `${formatNumber.format(current)}${suffix}`;
+
+      if (progress < 1) requestAnimationFrame(tick);
+    }
+
+    requestAnimationFrame(tick);
+  });
+}
+
+function renderPortBars() {
+  const container = document.getElementById("portBars");
+  const max = Math.max(...dashboardData.topPorts.map((item) => item.value));
+
+  container.innerHTML = dashboardData.topPorts
+    .map((item, index) => {
+      const width = (item.value / max) * 100;
+      return `
+        <div class="bar-row" style="animation-delay:${index * 70}ms">
+          <div class="row-top">
+            <span>${index + 1}. ${item.name}</span>
+            <span>${formatCurrency.format(item.value)}</span>
+          </div>
+          <div class="track">
+            <div class="fill" style="--target-width:${width}%"></div>
+          </div>
+          <div class="meta">${item.records}개 관측치</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function renderRiskBars() {
+  const container = document.getElementById("riskBars");
+  const max = Math.max(...dashboardData.risk.map((item) => item.incidents));
+
+  container.innerHTML = dashboardData.risk
+    .map((item) => {
+      const width = (item.incidents / max) * 100;
+      return `
+        <div class="risk-row">
+          <div class="row-top">
+            <span>${item.label} 위험</span>
+            <span>${item.incidents}건</span>
+          </div>
+          <div class="track">
+            <div class="fill ${item.level.toLowerCase()}" style="--target-width:${width}%"></div>
+          </div>
+          <div class="meta">평균 사고 ${item.average.toFixed(2)}건 · ${item.records}개 관측치</div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function createSvgElement(tag, attrs = {}) {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+  return element;
+}
+
+function renderMonthlyChart() {
+  const svg = document.getElementById("monthlyChart");
+  const width = 860;
+  const height = 320;
+  const pad = { top: 28, right: 34, bottom: 42, left: 72 };
+  const plotWidth = width - pad.left - pad.right;
+  const plotHeight = height - pad.top - pad.bottom;
+  const values = dashboardData.monthly.flatMap((item) => [item[2024], item[2025]]);
+  const maxValue = Math.ceil(Math.max(...values) / 10000) * 10000;
+  const minValue = 0;
+
+  const x = (index) => pad.left + (plotWidth / 11) * index;
+  const y = (value) => pad.top + plotHeight - ((value - minValue) / (maxValue - minValue)) * plotHeight;
+  const linePath = (year) =>
+    dashboardData.monthly
+      .map((item, index) => `${index === 0 ? "M" : "L"} ${x(index).toFixed(1)} ${y(item[year]).toFixed(1)}`)
+      .join(" ");
+
+  svg.innerHTML = "";
+
+  [0, 20000, 40000, 60000, 80000].forEach((tick) => {
+    const yy = y(tick);
+    svg.appendChild(createSvgElement("line", {
+      x1: pad.left,
+      x2: width - pad.right,
+      y1: yy,
+      y2: yy,
+      class: "grid-line",
+    }));
+    const label = createSvgElement("text", {
+      x: pad.left - 12,
+      y: yy + 4,
+      "text-anchor": "end",
+      class: "axis-label",
+    });
+    label.textContent = `${Math.round(tick / 1000)}k`;
+    svg.appendChild(label);
+  });
+
+  dashboardData.monthly.forEach((item, index) => {
+    const label = createSvgElement("text", {
+      x: x(index),
+      y: height - 14,
+      "text-anchor": "middle",
+      class: "axis-label",
+    });
+    label.textContent = `${item.month}월`;
+    svg.appendChild(label);
+  });
+
+  const line2024 = createSvgElement("path", {
+    d: linePath(2024),
+    class: "series-line",
+    stroke: "#2674e8",
+  });
+  const line2025 = createSvgElement("path", {
+    d: linePath(2025),
+    class: "series-line delayed",
+    stroke: "#13a59a",
+  });
+  svg.appendChild(line2024);
+  svg.appendChild(line2025);
+
+  [2024, 2025].forEach((year, yearIndex) => {
+    dashboardData.monthly.forEach((item, index) => {
+      const dot = createSvgElement("circle", {
+        cx: x(index),
+        cy: y(item[year]),
+        r: 5,
+        fill: year === 2024 ? "#2674e8" : "#13a59a",
+        stroke: "#fff",
+        "stroke-width": 2,
+        class: "dot",
+        style: `animation-delay:${350 + yearIndex * 120 + index * 45}ms`,
+      });
+      const title = createSvgElement("title");
+      title.textContent = `${year}년 ${item.month}월: ${formatCurrency.format(item[year])}`;
+      dot.appendChild(title);
+      svg.appendChild(dot);
+    });
+  });
+}
+
+animateKpis();
+renderPortBars();
+renderRiskBars();
+renderMonthlyChart();
+
+</script>
+</body>
+</html>
